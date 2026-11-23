@@ -294,11 +294,48 @@
           <img src="saidas/carrosseis/calca-pantalona-indiana-vermelha-estampa-dourada/slide-1.png" alt="calca-pantalona-indiana-vermelha-estampa-dourada" loading="lazy">
         </div>
         <div class="card-body">
-          <span class="badge status-pendente">🟡 PRONTO PARA APROVAÇÃO</span>
+          <span class="badge status-publicado">✓ PUBLICADO NO INSTAGRAM</span>
           <h3>Coleção Imperial: Calça Pantalona Indiana Vermelha com Estampa Dourada (Açafrão Solar)</h3>
           <a href="previas/calca-pantalona-indiana-vermelha-estampa-dourada.html" class="btn-ver">Visualizar Prévia →</a>
         </div>
       </article>
   </main>
+
+  <script>
+    // Sincronização dinâmica instantânea com pages-publicados.json
+    (async function() {
+      try {
+        const res = await fetch('pages-publicados.json?t=' + Date.now());
+        if (!res.ok) return;
+        const items = await res.json();
+        const map = new Map();
+        items.forEach(it => { if (it.slug) map.set(it.slug, it); });
+        
+        document.querySelectorAll('.card').forEach(card => {
+          const link = card.querySelector('a.btn-ver');
+          if (!link) return;
+          const href = link.getAttribute('href') || '';
+          const match = href.match(/previas\/(.+?)\.html/);
+          if (match && match[1]) {
+            const slug = match[1];
+            const item = map.get(slug);
+            const badge = card.querySelector('.badge');
+            if (badge && item) {
+              const isPublicado = item.status === 'Publicado' || String(item.status).toLowerCase().includes('publicado');
+              if (isPublicado) {
+                badge.className = 'badge status-publicado';
+                badge.textContent = '✓ PUBLICADO NO INSTAGRAM';
+              } else {
+                badge.className = 'badge status-pendente';
+                badge.textContent = '🟡 PRONTO PARA APROVAÇÃO';
+              }
+            }
+          }
+        });
+      } catch (e) {
+        console.warn('Erro ao atualizar status dinâmicos:', e);
+      }
+    })();
+  </script>
 </body>
 </html>
